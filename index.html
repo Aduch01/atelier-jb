@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Atelier JB">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#c79f72">
+<title>Atelier JB · Agenda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: passion auto, énergie de paddock, mais outil clair et lisible pour un artisan
+   IDEA: une livrée de voiture de course posée sur l'agenda : bandes, damier, numéros de course en italique
+   PICTURE: bandeau rouge avec un coupé dessiné, puis le calendrier en cases façon panneaux de stand
+   COLOUR/TYPE: blanc chaud, rouge course, jaune signal, noir pneu ; Barlow Condensed italique 800 + Barlow
+   LAYOUT: bandeau livrée, barre de navigation collante, grille du mois ; jour plein écran au même style */
+:root{color-scheme:light;--kraft:#c79f72;--ink2:#1b1714;--paperTex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25  0 0 0 0 .17  0 0 0 0 .08  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35  0 0 0 0 .22  0 0 0 0 .1  0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23m)'/%3E%3C/svg%3E");--drip:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='36' viewBox='0 0 300 36'%3E%3Cpath fill='%231b1714' d='M0 0H300V9C292 9 290 11 290 15 290 22 286 24 284 24 282 24 279 22 279 15 279 11 276 9 270 9H214C208 9 206 12 206 18 206 29 203 34 199 34 195 34 193 29 193 18 193 12 190 9 184 9H120C114 9 112 11 112 13 112 16 110 17 108 17 106 17 104 16 104 13 104 11 102 9 96 9H40C34 9 32 12 32 20 32 26 30 29 27 29 24 29 22 26 22 20 22 12 20 9 14 9H0Z'/%3E%3C/svg%3E");--bg:#f5f4f0;--paper:#ffffff;--ink:#121212;--mute:#6b6e73;--line:#e4e2dc;--card:#f2f1ec;
+--red:#c8161d;--red2:#8f0f14;--yel:#dcb27e;--prevu:#1d6fe0;--cours:#e30613;--fini:#13a15a;--rendu:#8b8f94;--annule:#c3c5c8;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.it{font-family:"Barlow Condensed",sans-serif;font-style:italic;font-weight:800}
+/* en-tête carte de visite */
+.kraft{background:var(--paperTex),radial-gradient(120% 140% at 30% 20%,#d3ad80 0,var(--kraft) 55%,#a97f52 100%);color:var(--ink2)}
+.logo{background:currentColor;-webkit-mask:url(logo.svg) center/contain no-repeat;mask:url(logo.svg) center/contain no-repeat;aspect-ratio:2348/1866}
+.hero{position:relative;padding:26px max(4vw,16px) 52px}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;background:var(--drip) 0 0/300px 36px repeat-x;transform:translateY(1px)}
+.hin{position:relative;z-index:1;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(18px,4vw,56px);align-items:center}
+.hero .logo{width:100%;filter:drop-shadow(0 1px 0 #ffffff40)}
+.kick{margin:0;font:600 13px/1 Barlow,sans-serif;letter-spacing:4px;text-transform:uppercase;opacity:.8}
+.hero h1{margin:8px 0 2px;font:400 clamp(56px,8.5vw,104px)/.85 "Pirata One","UnifrakturMaguntia",serif;letter-spacing:1px;text-shadow:0 2px 0 #ffffff30}
+.hero h1 b{font-weight:400;color:var(--red)}
+.sub{margin:0 0 14px;font:italic 800 clamp(20px,2.4vw,28px)/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.5px}
+.rule{height:3px;width:min(420px,100%);background:var(--ink2);margin:0 0 14px;box-shadow:0 5px 0 -1px var(--ink2);opacity:.85}
+.contact{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 16px;font-weight:600;font-size:15px}
+.contact a,.contact span{display:inline-flex;align-items:center;gap:7px;color:var(--ink2);text-decoration:none;white-space:nowrap}
+.contact a:hover{text-decoration:underline}
+.contact svg{width:17px;height:17px;flex:none}
+.hero .side{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#sync{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;background:#1b171418;border-radius:20px;padding:4px 11px}
+#sync::before{content:"";width:8px;height:8px;border-radius:50%;background:#1b171466}
+#sync.ok::before{background:#13a15a;box-shadow:0 0 6px #13a15a}#sync.bad::before{background:var(--red)}
+.btn.ink{background:var(--ink2);border-color:var(--ink2);color:#f1dfc4;box-shadow:3px 3px 0 #0000004d}
+.btn.ink:hover{background:#000}
+@media(max-width:700px){.hero{padding:20px 16px 48px}.hin{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:6px}.hero .logo{width:min(210px,58vw)}.contact,.hero .side{justify-content:center}.contact{gap:6px 14px;font-size:14px;margin-bottom:12px}.rule{margin-inline:auto;margin-bottom:10px}.hero h1{font-size:56px;margin-top:6px}.sub{margin-bottom:10px;font-size:19px}}
+/* barre */
+header.bar{position:sticky;top:0;z-index:5;background:var(--paper);box-shadow:0 6px 18px #0000001a}
+.bar .bin{max-width:1240px;margin:0 auto;padding:10px max(4vw,14px);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:6px;border:2px solid var(--ink);background:var(--paper);font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transform:skewX(-8deg);transition:transform .12s,background .12s}
+.btn>*{transform:skewX(8deg)}
+.btn:hover{background:var(--yel)}.btn:active{transform:skewX(-8deg) translateY(1px)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff;box-shadow:3px 3px 0 var(--ink)}
+.btn.red:hover{background:var(--red2)}
+.btn.ghost{background:#fff;border-color:#fff;color:var(--red);box-shadow:3px 3px 0 var(--red2)}
+.nav{display:flex;align-items:center;gap:2px;margin-right:auto}
+.arr{width:44px;height:44px;border-radius:50%;font-size:26px;line-height:1;font-weight:700}
+.arr:hover{background:var(--yel)}
+#label{white-space:nowrap;font:italic 800 30px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;padding:0 6px}
+#search{min-height:44px;border:2px solid var(--line);border-radius:6px;padding:0 12px;background:var(--bg);width:min(250px,100%);font-size:16px}
+#search:focus{border-color:var(--ink);outline:0}
+main{padding:16px max(4vw,14px) 80px;max-width:1240px;margin:0 auto}
+.note{background:var(--paper);border-left:5px solid var(--yel);border-radius:6px;padding:10px 14px;font-size:14px;color:var(--mute);margin-bottom:14px}
+/* mois */
+.mh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;color:var(--mute);font-weight:500}
+.mh b{font:italic 800 22px/1 "Barlow Condensed",sans-serif;color:var(--ink);background:var(--yel);padding:4px 10px;transform:skewX(-8deg);display:inline-block}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cal .h{font:italic 800 17px "Barlow Condensed",sans-serif;text-align:center;text-transform:uppercase;padding:6px 0;background:var(--ink);color:#fff;transform:skewX(-8deg)}
+.cal .h.we{background:var(--red)}
+.tile{position:relative;display:flex;flex-direction:column;gap:3px;text-align:left;border-radius:8px;padding:7px;background:var(--paper);min-height:clamp(80px,13vh,136px);box-shadow:0 1px 0 var(--line),0 2px 6px #0000000d;transition:transform .15s,box-shadow .15s;overflow:hidden}
+.tile:hover{transform:translateY(-2px);box-shadow:0 0 0 2px var(--ink),0 6px 14px #0002}
+.tile:active{transform:scale(.96)}
+.tile .n{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.tile .n b{font:italic 800 28px/1 "Barlow Condensed",sans-serif}
+.tile .n em{font:italic 800 14px/20px "Barlow Condensed",sans-serif;background:var(--yel);color:var(--ink);padding:0 8px;transform:skewX(-8deg)}
+.tile.we{background:#fbfaf7}.tile.we .n b{color:var(--red)}
+.tile.past .n b{color:#b4b5b8}
+.tile.out{opacity:.35;box-shadow:none;background:transparent}
+.tile.today{background:var(--red);color:#fff;box-shadow:3px 3px 0 var(--ink)}
+.tile.today .n b{color:#fff}
+
+.tile i{font-style:normal;font-size:13px;line-height:1.25;border-left:3px solid var(--c);background:var(--card);border-radius:3px;padding:3px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.tile.today i{background:#fff}
+.tile i b{font:italic 800 14px "Barlow Condensed",sans-serif;margin-right:4px}
+.tile .more{font-size:12px;font-weight:700;padding-left:3px}
+.bars{display:none;gap:3px;margin-top:auto}
+.bars s{display:block;height:5px;border-radius:2px;background:var(--c);transform:skewX(-20deg)}
+.tile.today .bars s{box-shadow:0 0 0 1px #fff}
+@media(max-width:700px){.cal{gap:4px}.cal .h{font-size:14px;padding:4px 0}.tile{padding:5px;border-radius:6px;min-height:70px}.tile .n{flex-direction:column;align-items:flex-start;gap:2px}.tile .n b{font-size:23px}.tile .n em{font-size:12px;line-height:16px;padding:0 6px}.tile i,.tile .more{display:none}.bars{display:grid}}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:14px;font-weight:600}
+.legend span{display:flex;align-items:center;gap:6px}.legend span::before{content:"";width:16px;height:7px;background:var(--c);transform:skewX(-20deg)}
+/* cartes */
+.list{display:grid;gap:10px}
+.rdv{position:relative;display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--paper);border-radius:8px;padding:12px 12px 12px 12px;box-shadow:inset 6px 0 0 var(--c,var(--prevu)),0 1px 0 var(--line),0 3px 10px #0000000f;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.rdv:hover{transform:translateX(3px)}.rdv:active{transform:scale(.985)}
+.rdv .t{font:italic 800 26px/1 "Barlow Condensed",sans-serif;text-align:right;white-space:nowrap;padding-top:2px}
+.rdv .t small{display:block;font:600 12px Barlow,sans-serif;color:var(--mute);margin-top:4px;font-style:normal}
+.rdv .t .su{font-size:16px;color:var(--mute)}
+.l1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.l1 strong{font-size:19px;font-weight:700}
+.l2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--mute);margin-top:3px}
+.tag{font:italic 800 14px "Barlow Condensed",sans-serif;background:var(--yel);padding:1px 8px;white-space:nowrap;transform:skewX(-8deg)}
+.plate{flex:none;display:inline-flex;align-items:stretch;border:1.5px solid var(--ink);border-radius:4px;font:700 15px/1 "Barlow Condensed",sans-serif;color:var(--ink);background:#fff;overflow:hidden;white-space:nowrap;letter-spacing:.6px}
+.plate::before{content:"F";background:#1f4fae;color:#fff;font-size:10px;padding:5px 3px 0}
+.plate::after{content:"";width:8px;background:#1f4fae}
+.plate b{padding:4px 7px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.chips span{font-size:13px;font-weight:600;background:var(--ink);color:#fff;padding:2px 10px;transform:skewX(-8deg)}
+.extra{margin:8px 0 0;font-size:14px;color:var(--mute);white-space:pre-line}
+.extra a{color:var(--red);font-weight:700}
+.st{min-height:34px;padding:0 12px;font:italic 800 15px "Barlow Condensed",sans-serif;text-transform:uppercase;background:var(--c,var(--prevu));color:#fff;white-space:nowrap;transform:skewX(-10deg)}
+.st-prevu{--c:var(--prevu)}.st-cours{--c:var(--cours)}.st-fini{--c:var(--fini)}.st-rendu{--c:var(--rendu)}.st-annule{--c:var(--annule)}
+.rdv.st-annule strong,.rdv.st-rendu strong{text-decoration:line-through;opacity:.6}
+.empty{border:2px dashed var(--line);border-radius:8px;padding:26px 16px;text-align:center;color:var(--mute);background:var(--paper)}
+.dhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 10px}
+.dhead h2{margin:0;font:italic 800 36px/1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.dhead p{margin:0;color:var(--mute);font-weight:600;text-transform:capitalize}
+/* jour plein écran */
+#dayv{position:fixed;inset:0;z-index:12;background:var(--bg);overflow:auto;display:none;clip-path:inset(0 round 0);transition:clip-path .3s cubic-bezier(.2,.8,.2,1)}
+#dayv.on{display:block}
+.dvh{position:sticky;top:0;z-index:2;padding:12px max(4vw,14px) 42px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--paperTex),radial-gradient(120% 140% at 30% 20%,#d3ad80 0,var(--kraft) 55%,#a97f52 100%);color:var(--ink2)}
+.dvh::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;background:var(--drip) 0 0/300px 36px repeat-x;transform:translateY(1px)}
+.dvh>*{position:relative;z-index:1}
+.dvh .grow{margin-left:auto}
+.dvh .mini-logo{width:64px;color:var(--ink2)}
+#dvadd{background:var(--ink2);border-color:var(--ink2);color:#f1dfc4;box-shadow:3px 3px 0 #0000004d}
+.dvt{display:flex;align-items:center;gap:2px;width:100%;order:3}
+.dvt h2{margin:0;font:400 clamp(40px,7vw,64px)/.95 "Pirata One",serif;flex:1;text-align:center;text-wrap:balance;letter-spacing:.5px}
+.dvt .arr{color:var(--ink2);width:50px;height:50px;font-size:32px}.dvt .arr:hover{background:#ffffff40}
+#dvsum{text-align:center;font-weight:700;font-size:15px;width:100%;order:4}
+.dvb{max-width:880px;margin:0 auto;padding:18px max(4vw,14px) 60px}
+.sec{display:inline-block;font:italic 800 18px "Barlow Condensed",sans-serif;background:var(--ink);color:#fff;padding:3px 12px;margin:6px 0 10px;text-transform:uppercase;transform:skewX(-8deg)}
+.allday{display:grid;gap:8px;margin-bottom:18px}
+.hr{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;border-top:1px solid var(--line);padding:6px 0;min-height:54px}
+.hl{font:italic 800 22px/1 "Barlow Condensed",sans-serif;color:#a9aaad;padding-top:9px;text-align:right}
+.hr.now{border-top:3px solid var(--red)}.hr.now .hl{color:var(--red)}
+.hr.pause{background:repeating-linear-gradient(135deg,transparent 0 9px,#0000000a 9px 11px)}
+.hc{display:grid;gap:8px}
+.slot{min-height:42px;border-radius:6px;border:2px dashed transparent;color:transparent;text-align:left;padding:0 12px;font-weight:700;width:100%}
+.slot:hover,.slot:focus-visible{border-color:var(--red);color:var(--red);background:#fff}
+@media(hover:none){.slot{color:#c9c7c0}}
+.hc .slot.small{min-height:30px;font-size:14px}
+/* formulaire */
+.ov{position:fixed;inset:0;background:#121212a8;z-index:25;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sheet{background:var(--paper);width:min(640px,100%);max-height:94vh;overflow:auto;border-radius:14px 14px 0 0;padding:0 0 24px;animation:up .24s ease-out}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:14px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h2{margin:0 0 6px;padding:18px max(4vw,18px) 22px;background:var(--ink);color:#fff;font:italic 800 34px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;position:relative}
+.sheet h2::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:7px;background:var(--kraft)}
+.sheet h2{background:var(--ink2);color:#f1dfc4}
+.fb{padding:0 max(4vw,18px)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:420px){.grid2{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font:italic 800 16px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.3px;margin:12px 0 4px}
+label em{color:var(--red);font-style:normal}
+.in{width:100%;min-height:46px;border:2px solid var(--line);border-radius:6px;padding:8px 12px;background:var(--bg);font-size:16px}
+.in:focus{border-color:var(--ink);outline:0;background:#fff}
+textarea.in{min-height:80px;resize:vertical}
+#f-immat{text-transform:uppercase;font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:1px;font-size:19px}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:40px;padding:0 13px;border:2px solid var(--line);background:var(--bg);font-size:15px;font-weight:600;transform:skewX(-8deg)}
+.pick button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.pick.sts button[aria-pressed=true]{background:var(--c);border-color:var(--c)}
+.err{color:var(--red);font-weight:600;font-size:14px;min-height:20px;margin-top:8px}
+.acts{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.acts .grow{margin-left:auto}
+#del{color:var(--red);border-color:transparent}
+#del.arm{background:var(--red);color:#fff}
+/* toast */
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) skewX(-6deg);z-index:30;background:var(--ink);color:#fff;padding:10px 10px 10px 18px;display:none;align-items:center;gap:12px;max-width:calc(100% - 28px);box-shadow:4px 4px 0 var(--kraft);font-weight:600}
+#toast.on{display:flex}#toast button{color:var(--yel);font-weight:800;min-height:36px;padding:0 10px}
+/* écran atelier */
+#board{position:fixed;inset:0;z-index:15;background:var(--bg);display:none;overflow:auto}
+body.atelier #board{display:block}
+.bh{position:relative;display:flex;align-items:center;gap:clamp(14px,2.4vw,32px);flex-wrap:wrap;padding:clamp(14px,2vw,24px) clamp(14px,2.4vw,32px) 46px;background:var(--paperTex),radial-gradient(120% 140% at 30% 20%,#d3ad80 0,var(--kraft) 55%,#a97f52 100%);color:var(--ink2)}
+.bh::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;background:var(--drip) 0 0/300px 36px repeat-x;transform:translateY(1px)}
+.bh>*{position:relative;z-index:1}
+.bh .logo{width:clamp(110px,12vw,170px)}
+#clock{font:italic 800 clamp(64px,9vw,124px)/.85 "Barlow Condensed",sans-serif}
+#bdate{font:400 clamp(30px,3.6vw,50px)/1 "Pirata One",serif}
+#bdate small{display:block;font:italic 800 clamp(15px,1.4vw,19px) "Barlow Condensed",sans-serif;letter-spacing:3px;text-transform:uppercase;margin-bottom:6px}
+.bh .sp{margin-left:auto;display:flex;gap:8px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,1.6vw,26px);padding:clamp(14px,2.4vw,32px)}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.bc h2{margin:0 0 12px;font:italic 800 clamp(24px,2.4vw,34px)/1 "Barlow Condensed",sans-serif;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid var(--ink);padding-bottom:6px}
+.bc h2 span{background:var(--yel);padding:0 10px;transform:skewX(-8deg);font-size:.8em}
+#board .rdv{margin-bottom:10px}
+#board .big .rdv{grid-template-columns:clamp(80px,8vw,110px) minmax(0,1fr) auto}#board .big .rdv .t{font-size:clamp(28px,2.8vw,40px)}#board .big .l1 strong{font-size:clamp(20px,1.9vw,28px)}
+#board .rdv.next{box-shadow:inset 6px 0 0 var(--c),0 0 0 3px var(--red),5px 5px 0 3px var(--ink)}
+#board .nx{display:inline-block;font:italic 800 14px "Barlow Condensed",sans-serif;background:var(--red);color:#fff;padding:1px 8px;text-transform:uppercase;transform:skewX(-8deg);margin-bottom:4px}
+#board .dl{font:italic 800 17px "Barlow Condensed",sans-serif;color:var(--mute);margin:14px 0 6px;text-transform:uppercase}
+@media(max-width:600px){#sync{display:none}#label{font-size:24px;flex:1;text-align:center}.nav{flex:1;margin-right:0}#search{width:100%}.btn{min-height:42px;padding:0 13px}}
+
+
+/* connexion */
+#loginv{display:none;position:fixed;inset:0;z-index:40;overflow:auto;padding:24px 16px}
+body.needlogin #loginv{display:grid;place-items:center}
+.lcard{width:min(400px,100%);background:#fffdf8;border-radius:14px;padding:22px 22px 18px;box-shadow:0 14px 40px #0000004d;text-align:center}
+.lcard .logo{width:min(220px,70%);margin:0 auto;color:var(--ink2)}
+.lcard h2{margin:6px 0 0;font:400 52px/.9 "Pirata One",serif}.lcard h2 b{font-weight:400;color:var(--red)}
+.lcard p{margin:4px 0 8px;font:italic 800 18px "Barlow Condensed",sans-serif;text-transform:uppercase}
+.lcard label{text-align:left}
+.lcard .btn{width:100%;justify-content:center;min-height:50px;margin-top:4px}
+.lf{margin-top:10px;font-size:14px;color:var(--mute);text-decoration:underline;min-height:40px}
+.lo{font-size:13px;font-weight:700;text-decoration:underline;min-height:32px;color:var(--ink2)}
+/* défilement iPhone */
+[hidden]{display:none!important}
+html.lock,html.lock body{overflow:hidden;height:100%}
+#dayv{height:100%;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ov{overscroll-behavior:contain}
+.sheet{display:flex;flex-direction:column;overflow:hidden;max-height:calc(100vh - 40px);max-height:calc(100dvh - 24px)}
+.sheet h2{flex:none}
+.fb{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:18px}
+.foot{flex:none;background:var(--paper);border-top:1px solid var(--line);padding:6px max(4vw,18px) calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 14px #0000000f}
+.foot .err{min-height:0;margin:0 0 4px}.foot .err:empty{display:none}
+.foot .acts{margin:0;padding-top:6px}
+.dvfab{display:none}
+@media(max-width:700px){
+ .sheet{height:calc(100vh - 30px);height:calc(100dvh - 12px);max-height:none;border-radius:16px 16px 0 0}
+ .sheet h2{font-size:28px;padding:14px 18px 18px}
+ .foot .acts{gap:8px}.foot .acts .btn{flex:1;justify-content:center;min-height:50px}.foot #del{flex:0 0 auto}.foot .acts .grow{margin-left:0}
+ .dvh{position:relative}
+ .dvb{padding-bottom:120px}
+ .dvfab{display:flex;align-items:center;position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:4;height:58px;padding:0 22px;border-radius:30px;background:var(--ink2);color:#f1dfc4;font:italic 800 21px "Barlow Condensed",sans-serif;box-shadow:0 6px 18px #0005}
+}
+@media(prefers-reduced-motion:reduce){#dayv,.tile,.rdv,.btn{transition:none}.sheet{animation:none}}
+</style></head><body>
+<div class="hero kraft">
+ <div class="hin">
+  <div class="logo" role="img" aria-label="Logo Atelier JB, peinture auto"></div>
+  <div class="ht">
+   <p class="kick">Peinture &amp; carrosserie auto</p>
+   <h1>Atelier <b>JB</b></h1>
+   <p class="sub">Agenda des rendez-vous</p>
+   <div class="rule"></div>
+   <div class="contact"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>01570 Feillens</span><a href="tel:+33630606107"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2"/></svg>06 30 60 61 07</a><a href="mailto:jeromeb85@hotmail.fr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>jeromeb85@hotmail.fr</a></div>
+   <div class="side"><button class="btn ink" id="atelierBtn" title="Affichage pour écran ou tablette d'atelier"><span>Écran atelier</span></button><span id="sync">Connexion…</span><button class="lo" id="logout" hidden>Déconnexion</button></div>
+  </div>
+ </div>
+</div>
+<header class="bar"><div class="bin">
+  <div class="nav"><button class="arr" id="prev" aria-label="Mois précédent">‹</button><span id="label"></span><button class="arr" id="next" aria-label="Mois suivant">›</button></div>
+  <button class="btn" id="today"><span>Aujourd'hui</span></button>
+  <input id="search" type="search" placeholder="Chercher client, plaque…" aria-label="Rechercher">
+</div></header>
+<main id="main"></main>
+<section id="dayv" aria-label="Journée" aria-hidden="true">
+ <div class="dvh">
+  <button class="btn" id="back"><span>‹ Calendrier</span></button><div class="logo mini-logo" aria-hidden="true"></div>
+  <button class="btn red grow" id="dvadd"><span>+ Nouveau RDV</span></button>
+  <div class="dvt"><button class="arr" id="dprev" aria-label="Jour précédent">‹</button><h2 id="dvtitle"></h2><button class="arr" id="dnext" aria-label="Jour suivant">›</button></div>
+  <div id="dvsum"></div>
+ </div>
+ <div class="dvb" id="dvbody"></div>
+ <button class="dvfab" id="dvfab" aria-label="Nouveau rendez-vous">+ RDV</button>
+</section>
+
+<div class="ov" id="ov"><form class="sheet" id="form" novalidate>
+ <h2 id="ftitle">Nouveau rendez-vous</h2><div class="fb" id="fb">
+ <label for="f-client">Client <em>*</em></label>
+ <input class="in" id="f-client" list="clients" autocomplete="off" placeholder="Nom du client">
+ <datalist id="clients"></datalist>
+ <div class="grid2">
+  <div><label for="f-tel">Téléphone</label><input class="in" id="f-tel" type="tel" inputmode="tel" placeholder="06 12 34 56 78"></div>
+  <div><label for="f-immat">Immatriculation</label><input class="in" id="f-immat" autocapitalize="characters" placeholder="AB-123-CD"></div>
+ </div>
+ <label for="f-veh">Véhicule</label><input class="in" id="f-veh" placeholder="Marque, modèle, couleur">
+ <label>Travaux</label><div class="pick" id="f-trav"></div>
+ <input class="in" id="f-autre" placeholder="Autre travail (Entrée pour ajouter)" style="margin-top:8px">
+ <div class="grid2">
+  <div><label for="f-date">Date <em>*</em></label><input class="in" id="f-date" type="date"></div>
+  <div><label for="f-heure">Heure</label><input class="in" id="f-heure" type="time" step="900"></div>
+  <div><label for="f-duree">Durée</label><select class="in" id="f-duree"></select></div>
+  <div><label for="f-fin">Jusqu'au (plusieurs jours)</label><input class="in" id="f-fin" type="date"></div>
+ </div>
+ <label>Statut</label><div class="pick sts" id="f-st"></div>
+ <div class="grid2">
+  <div><label for="f-devis">Devis (€)</label><input class="in" id="f-devis" type="number" inputmode="decimal" min="0" step="1" placeholder="0"></div>
+  <div><label for="f-assur">Assurance / n° sinistre</label><input class="in" id="f-assur" placeholder="Facultatif"></div>
+ </div>
+ <label for="f-notes">Notes</label><textarea class="in" id="f-notes" placeholder="Teinte, pièces à commander, remarques…"></textarea>
+ </div>
+ <div class="foot"><div class="err" id="ferr" role="alert"></div>
+ <div class="acts"><button type="button" class="btn" id="del" hidden><span>Supprimer</span></button><button type="button" class="btn grow" id="cancel"><span>Annuler</span></button><button type="submit" class="btn red"><span>Enregistrer</span></button></div></div>
+</form></div>
+
+<section id="board" aria-label="Écran atelier">
+ <div class="bh kraft"><div class="logo" aria-hidden="true"></div><div id="clock"></div><div id="bdate"></div><div class="sp"><button class="btn" id="fs"><span>Plein écran</span></button><button class="btn" id="closeBoard"><span>Fermer</span></button></div></div>
+ <div class="cols" id="bcols"></div>
+</section>
+<section id="loginv" class="kraft" aria-label="Connexion">
+ <form id="login" class="lcard" novalidate>
+  <div class="logo" role="img" aria-label="Logo Atelier JB"></div>
+  <h2>Atelier <b>JB</b></h2>
+  <p>Agenda des rendez-vous</p>
+  <label for="lmail">E-mail</label><input class="in" id="lmail" type="email" autocomplete="username" inputmode="email" autocapitalize="off">
+  <label for="lpass">Mot de passe</label><input class="in" id="lpass" type="password" autocomplete="current-password">
+  <div class="err" id="lerr" role="alert"></div>
+  <button class="btn ink" id="lbtn" type="submit"><span>Se connecter</span></button>
+  <button class="lf" id="lforgot" type="button">Mot de passe oublié ?</button>
+ </form>
+</section>
+<div id="toast" role="status"><span id="tmsg"></span><button id="tundo" hidden>Annuler</button></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,setPersistence,browserLocalPersistence,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+/* ===== CONFIGURATION FIREBASE : coller ici les valeurs du projet atelier-jb ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyAa6AP8tu2gWHqye7HjjKzZQAbVHby9ffM",
+  authDomain: "atelier-jb.firebaseapp.com",
+  projectId: "atelier-jb",
+  storageBucket: "atelier-jb.firebasestorage.app",
+  messagingSenderId: "50622996951",
+  appId: "1:50622996951:web:8ce97f0a947f6dd65aab92"
+};
+/* =============================================================================== */
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const monday=d=>addD(d,-((d.getDay()+6)%7));
+const diffD=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const JOURS=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+const fLong=d=>d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const TRAVAUX=['Débosselage','Peinture','Pare-chocs','Rayures','Vitrage / pare-brise','Optiques','Sinistre assurance','Devis / expertise','Lustrage','Jantes','Restitution'];
+const ST={prevu:'Prévu',cours:'En cours',fini:'Terminé',rendu:'Rendu',annule:'Annulé'};
+const CYCLE=['prevu','cours','fini','rendu'];
+const DUR=[[0,'—'],[30,'30 min'],[60,'1 h'],[90,'1 h 30'],[120,'2 h'],[180,'3 h'],[240,'½ journée'],[480,'Journée']];
+const durTxt=m=>(DUR.find(x=>x[0]==m)||[0,m+' min'])[1];
+const isD=s=>/^\d{4}-\d\d-\d\d$/.test(s||'');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const LS='agenda-carrosserie-v1';
+let fdb=null,auth=null,unsub=null,dayOpen=null,items=new Map(),view='jour',cur=new Date(),q='',db=null,mode='init',readOnly=false,editing=null,ftrav=[],fst='prevu';
+cur.setHours(0,0,0,0);
+
+const norm=(id,o)=>({id:String(id),client:String(o.client||'').slice(0,120),tel:String(o.tel||'').slice(0,30),vehicule:String(o.vehicule||'').slice(0,120),
+ immat:String(o.immat||'').slice(0,15),travaux:Array.isArray(o.travaux)?o.travaux.map(t=>String(t).slice(0,60)).slice(0,20):[],
+ date:isD(o.date)?o.date:ymd(new Date()),fin:isD(o.fin)&&o.fin>o.date?o.fin:'',heure:/^\d\d:\d\d$/.test(o.heure||'')?o.heure:'',
+ duree:Number(o.duree)||0,statut:ST[o.statut]?o.statut:'prevu',devis:Number(o.devis)>0?Number(o.devis):0,
+ assur:String(o.assur||'').slice(0,80),notes:String(o.notes||'').slice(0,2000),maj:Number(o.maj)||0});
+const occurs=(it,ds)=>ds>=it.date&&ds<=(it.fin||it.date);
+const byTime=(a,b)=>(a.heure||'99').localeCompare(b.heure||'99')||a.client.localeCompare(b.client);
+const dayItems=ds=>[...items.values()].filter(it=>occurs(it,ds)).sort(byTime);
+const all=()=>[...items.values()];
+
+/* ---- stockage ---- */
+const loadLocal=()=>{try{const a=JSON.parse(localStorage.getItem(LS)||'[]');items=new Map(a.map(o=>[o.id,norm(o.id,o)]))}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(all()))}catch(e){toast("Impossible d'enregistrer sur cet appareil")}};
+const chain={};
+const queue=(id,fn)=>{chain[id]=(chain[id]||Promise.resolve()).then(fn).catch(fail);return chain[id]};
+function fail(e){const c=e&&e.code;
+ if(c==='permission-denied'){toast("Accès refusé : ce compte ne peut pas modifier l'agenda.")}
+ else if(c==='resource-exhausted')toast("Limite gratuite atteinte pour aujourd'hui, réessayez demain.");
+ else toast("Enregistrement non confirmé, vérifiez la connexion.")}
+function persist(it){it.maj=Date.now();items.set(it.id,it);render();
+ if(mode==='db'){const body=JSON.parse(JSON.stringify(it));queue(it.id,()=>setDoc(doc(fdb,'rdv',it.id),body))}
+ else saveLocal()}
+function remove(id){items.delete(id);render();if(mode==='db')queue(id,()=>deleteDoc(doc(fdb,'rdv',id)));else saveLocal()}
+function setSync(s){const el=$('#sync'),m={wait:['Connexion…',''],ok:['Synchronisé','ok'],slow:['Connexion lente…','bad'],stale:['Hors ligne — peut-être pas à jour','bad'],err:['Synchro coupée — rechargez','bad'],local:['Sur cet appareil',''],send:['Envoi…','']}[s];el.textContent=m[0];el.className=m[1]}
+
+/* ---- rendu ---- */
+const plate=p=>p?`<span class="plate"><b>${esc(p)}</b></span>`:'';
+function card(it,ds,big){
+ const multi=!!it.fin,cont=multi&&ds!==it.date;
+ let tag='';if(multi)tag=`<span class="tag">Jour ${diffD(it.date,ds)+1}/${diffD(it.date,it.fin)+1}</span>`;
+ const t=cont?'<span class="su">suite</span>':it.heure?esc(it.heure)+(it.duree?`<small>${esc(durTxt(it.duree))}</small>`:''):(it.duree>=480?'<span class="su">journée</span>':'<span class="su">—</span>');
+ const tel=it.tel.replace(/[^\d+]/g,'');
+ const ex=big?[it.tel?`Tél. <a href="tel:${esc(tel)}">${esc(it.tel)}</a>`:'',it.devis?`Devis ${esc(it.devis.toLocaleString('fr-FR'))} €`:'',it.assur?esc(it.assur):''].filter(Boolean).join(' · ')+(it.notes?(it.tel||it.devis||it.assur?'\n':'')+esc(it.notes):''):'';
+ return `<article class="rdv st-${it.statut}" data-id="${esc(it.id)}"><div class="t">${t}</div><div class="b"><div class="l1"><strong>${esc(it.client||'Sans nom')}</strong>${tag}</div>
+ ${it.vehicule||it.immat?`<div class="l2">${esc(it.vehicule)}${plate(it.immat)}</div>`:''}
+ ${it.travaux.length?`<div class="chips">${it.travaux.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
+ ${ex?`<p class="extra">${ex}</p>`:''}</div>
+ <button class="st" data-act="st" ${readOnly?'disabled':''} aria-label="Statut : ${esc(ST[it.statut])}, toucher pour changer">${esc(ST[it.statut])}</button></article>`}
+const emptyBox=ds=>`<div class="empty">Aucun rendez-vous ce jour.${readOnly?'':`<br><button class="btn red" data-new="${ds}">+ Ajouter un rendez-vous</button>`}</div>`;
+
+const HSTART=7,HEND=19;
+const wkNum=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)};
+const work=it=>it.travaux[0]||it.vehicule||'';
+function renderMonth(){
+ const f=new Date(cur.getFullYear(),cur.getMonth(),1),s=monday(f),tds=ymd(new Date());let tot=0;
+ let h=JOURS.map((j,i)=>`<div class="h${i>4?' we':''}">${j}</div>`).join('');
+ for(let i=0;i<42;i++){const d=addD(s,i),ds=ymd(d),out=d.getMonth()!==cur.getMonth();if(i===35&&out)break;
+  const L=dayItems(ds),A=L.filter(x=>x.statut!=='annule');if(!out)tot+=A.filter(x=>x.date===ds).length;
+  const sh=L.slice(0,3);
+  h+=`<button class="tile${out?' out':''}${ds===tds?' today':''}${ds<tds?' past':''}${i%7>4?' we':''}" data-d="${ds}" aria-label="${esc(fLong(d))}, ${A.length} rendez-vous"><span class="n"><b>${d.getDate()}</b>${A.length?`<em>${A.length}</em>`:''}</span>
+  ${sh.map(it=>`<i class="st-${it.statut}"><b>${it.fin&&ds!==it.date?'›':esc(it.heure||'')}</b>${esc(it.client)}</i>`).join('')}${L.length>3?`<span class="more">+${L.length-3}</span>`:''}
+  <span class="bars">${L.slice(0,4).map(it=>`<s class="st-${it.statut}"></s>`).join('')}</span></button>`}
+ return `<div class="mh"><b>${tot} RDV</b> ce mois · touchez un jour pour l'ouvrir</div><div class="cal">${h}</div>
+ <div class="legend">${['prevu','cours','fini','rendu'].map(k=>`<span class="st-${k}">${ST[k]}</span>`).join('')}</div>`}
+function renderSearch(){
+ const k=q.toLowerCase(),L=all().filter(it=>[it.client,it.immat,it.vehicule,it.tel,it.notes,it.assur,...it.travaux].join(' ').toLowerCase().includes(k)).sort((a,b)=>b.date.localeCompare(a.date)||byTime(a,b));
+ if(!L.length)return `<div class="empty">Rien trouvé pour « ${esc(q)} ».</div>`;
+ let h=`<div class="dhead"><h2>${L.length} résultat${L.length>1?'s':''}</h2></div><div class="list">`,last='';
+ for(const it of L){if(it.date!==last){last=it.date;h+=`<div class="dhead" style="margin:8px 0 0"><p>${esc(fLong(parse(it.date)))}</p></div>`}h+=card(it,it.date,true)}
+ return h+'</div>'}
+function renderDay(){
+ if(!dayOpen)return;const ds=dayOpen,d=parse(ds),L=dayItems(ds),now=new Date(),isT=ds===ymd(now);
+ $('#dvtitle').textContent=fLong(d).replace(/^./,c=>c.toUpperCase());
+ const A=L.filter(x=>x.statut!=='annule'),nc=A.filter(x=>x.statut==='cours').length;
+ $('#dvsum').textContent=(isT?"Aujourd'hui · ":'')+(A.length?A.length+' rendez-vous'+(nc?' · '+nc+' en cours':''):'Aucun rendez-vous');
+ $('#dvadd').hidden=$('#dvfab').hidden=readOnly;
+ const allday=L.filter(it=>!it.heure||(it.fin&&ds!==it.date)),timed=L.filter(it=>!allday.includes(it));
+ let h='';
+ if(allday.length)h+=`<div class="sec">Toute la journée · véhicules sur place</div><div class="allday">${allday.map(it=>card(it,ds,true)).join('')}</div>`;
+ h+=`<div class="sec">Planning</div>`;
+ for(let hh=HSTART;hh<=HEND;hh++){
+  const R=timed.filter(it=>{const x=+it.heure.slice(0,2);return hh===HSTART?x<=hh:hh===HEND?x>=hh:x===hh});
+  const hs=pad(hh)+':00';
+  h+=`<div class="hr${isT&&now.getHours()===hh?' now':''}${hh===12||hh===13?' pause':''}"><div class="hl">${hh} h</div><div class="hc">${R.map(it=>card(it,ds,true)).join('')}${readOnly?'':`<button class="slot${R.length?' small':''}" data-slot="${hs}" aria-label="Ajouter un rendez-vous à ${hh} h">+ ${R.length?'Autre RDV':'Ajouter'} à ${hh} h</button>`}</div></div>`}
+ $('#dvbody').innerHTML=h}
+const lock=()=>document.documentElement.classList.toggle('lock',!!dayOpen||$('#ov').classList.contains('on')||document.body.classList.contains('atelier'));
+function openDay(ds,fromEl){
+ dayOpen=ds;const v=$('#dayv');renderDay();v.setAttribute('aria-hidden','false');
+ const r=fromEl&&fromEl.getBoundingClientRect(),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(r&&!rm){v.style.transition='none';v.style.clipPath=`inset(${r.top}px ${innerWidth-r.right}px ${innerHeight-r.bottom}px ${r.left}px round 14px)`;v.classList.add('on');v.offsetHeight;v.style.transition='';v.style.clipPath='inset(0 0 0 0 round 0)';setTimeout(()=>{if(dayOpen===ds)v.style.clipPath='none'},340)}
+ else{v.classList.add('on');v.style.clipPath='none'}
+ v.scrollTop=0;lock();
+ if(ds===ymd(new Date())){const n=v.querySelector('.hr.now');if(n)setTimeout(()=>{if(dayOpen===ds)v.scrollTo({top:Math.max(0,n.offsetTop-v.clientHeight/2),behavior:rm?'auto':'smooth'})},360)}}
+function closeDay(){const v=$('#dayv'),t=document.querySelector(`.tile[data-d="${dayOpen}"]`),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ dayOpen=null;v.setAttribute('aria-hidden','true');lock();
+ if(t&&!rm){const r=t.getBoundingClientRect();v.style.clipPath=`inset(${Math.max(0,r.top)}px ${innerWidth-r.right}px ${Math.max(0,innerHeight-r.bottom)}px ${r.left}px round 14px)`;setTimeout(()=>{if(!dayOpen){v.classList.remove('on');v.style.clipPath=''}},280)}
+ else v.classList.remove('on')}
+function render(){
+
+ $('#label').textContent=q?'Recherche':cur.toLocaleDateString('fr-FR',innerWidth<600?{month:'short',year:'numeric'}:{month:'long',year:'numeric'});
+ let pre='';
+ if(mode==='local')pre=`<div class="note">Mode essai : Firebase n'est pas encore configuré, les rendez-vous restent sur cet appareil seulement.</div>`;
+ if(readOnly)pre+=`<div class="note">Lecture seule : demandez au propriétaire de l'agenda l'accès en modification.</div>`;
+ $('#main').innerHTML=pre+(q?renderSearch():renderMonth());
+ const names=[...new Set(all().map(i=>i.client).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ $('#clients').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
+ renderDay();
+ if(document.body.classList.contains('atelier'))renderBoard()}
+
+/* ---- écran atelier ---- */
+function renderBoard(){
+ const now=new Date(),tds=ymd(now),hm=pad(now.getHours())+':'+pad(now.getMinutes());
+ $('#clock').textContent=hm;$('#bdate').innerHTML='<small>Atelier JB · peinture auto</small>'+esc(fLong(now).replace(/^./,c=>c.toUpperCase()));
+ const T=dayItems(tds).filter(x=>x.statut!=='annule'),nx=T.find(x=>x.heure&&x.heure>=hm&&x.statut==='prevu');
+ const C=all().filter(x=>x.statut==='cours').sort((a,b)=>a.date.localeCompare(b.date));
+ const dem=ymd(addD(now,1)),D=dayItems(dem).filter(x=>x.statut!=='annule');
+ let up='';for(let i=2;i<=7;i++){const ds=ymd(addD(now,i)),L=dayItems(ds).filter(x=>x.statut!=='annule'&&x.date===ds);if(L.length)up+=`<div class="dl">${esc(fLong(parse(ds)))}</div>`+L.map(it=>card(it,ds,false)).join('')}
+ const mark=(it,ds)=>{let c=card(it,ds,true);if(it===nx)c=c.replace('class="rdv','class="rdv next').replace('<div class="l1">','<div class="nx">Prochain</div><div class="l1">');return c};
+ const box=t=>`<div class="empty">${t}</div>`;
+ $('#bcols').innerHTML=`<div class="bc big"><h2>Aujourd'hui <span>${T.length}</span></h2>${T.length?T.map(it=>mark(it,tds)).join(''):box('Aucun rendez-vous aujourd\'hui')}</div>
+ <div class="bc"><h2>À l'atelier <span>${C.length}</span></h2>${C.length?C.map(it=>card(it,tds,false)).join(''):box('Aucun véhicule en cours')}</div>
+ <div class="bc"><h2>Demain <span>${D.length}</span></h2>${D.length?D.map(it=>card(it,dem,false)).join(''):box('Rien de prévu')}${up?`<h2 style="margin-top:18px">Cette semaine</h2>${up}`:''}</div>`}
+const openBoard=on=>{document.body.classList.toggle('atelier',on);lock();if(on){renderBoard();if(location.hash!=='#atelier')location.hash='atelier'}else if(location.hash==='#atelier')history.replaceState(null,'',location.pathname+location.search)};
+setInterval(()=>{if(document.body.classList.contains('atelier'))renderBoard()},20000);
+
+/* ---- formulaire ---- */
+$('#f-duree').innerHTML=DUR.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+const drawTrav=()=>{const l=[...new Set([...TRAVAUX,...ftrav])];$('#f-trav').innerHTML=l.map(t=>`<button type="button" data-t="${esc(t)}" aria-pressed="${ftrav.includes(t)}">${esc(t)}</button>`).join('')};
+const drawSt=()=>{$('#f-st').innerHTML=Object.keys(ST).map(k=>`<button type="button" class="st-${k}" data-s="${k}" aria-pressed="${k===fst}">${ST[k]}</button>`).join('')};
+function openForm(it,ds,hr){
+ editing=it?it.id:null;const o=it||norm('',{date:ds||dayOpen||ymd(cur),heure:hr||''});
+ $('#ftitle').textContent=it?'Modifier le rendez-vous':'Nouveau rendez-vous';
+ $('#f-client').value=o.client;$('#f-tel').value=o.tel;$('#f-immat').value=o.immat;$('#f-veh').value=o.vehicule;
+ $('#f-date').value=o.date;$('#f-heure').value=o.heure;$('#f-duree').value=String(DUR.some(d=>d[0]==o.duree)?o.duree:0);$('#f-fin').value=o.fin;
+ $('#f-devis').value=o.devis||'';$('#f-assur').value=o.assur;$('#f-notes').value=o.notes;$('#f-autre').value='';$('#ferr').textContent='';
+ ftrav=[...o.travaux];fst=o.statut;drawTrav();drawSt();
+ const d=$('#del');d.hidden=!it||readOnly;d.classList.remove('arm');d.firstElementChild.textContent='Supprimer';
+ $('#ov').classList.add('on');$('#fb').scrollTop=0;lock();if(!it&&matchMedia('(hover:hover) and (pointer:fine)').matches)$('#f-client').focus()}
+const closeForm=()=>{$('#ov').classList.remove('on');editing=null;lock()};
+function addAutre(){const v=$('#f-autre').value.trim();if(v&&!ftrav.includes(v)){ftrav.push(v);drawTrav()}$('#f-autre').value=''}
+$('#f-autre').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addAutre()}});
+$('#f-immat').addEventListener('input',e=>{const p=e.target.selectionStart;e.target.value=e.target.value.toUpperCase();try{e.target.setSelectionRange(p,p)}catch(x){}});
+$('#f-client').addEventListener('change',()=>{const n=$('#f-client').value.trim().toLowerCase();if(!n)return;
+ const prev=all().filter(i=>i.client.toLowerCase()===n).sort((a,b)=>b.date.localeCompare(a.date))[0];
+ if(prev){if(!$('#f-tel').value)$('#f-tel').value=prev.tel;if(!$('#f-veh').value)$('#f-veh').value=prev.vehicule;if(!$('#f-immat').value)$('#f-immat').value=prev.immat}});
+$('#form').addEventListener('submit',e=>{e.preventDefault();addAutre();
+ const client=$('#f-client').value.trim(),date=$('#f-date').value,fin=$('#f-fin').value;
+ if(!client){$('#ferr').textContent='Indiquez le nom du client.';$('#f-client').focus();return}
+ if(!isD(date)){$('#ferr').textContent='Choisissez une date.';return}
+ if(fin&&fin<date){$('#ferr').textContent='La date de fin doit être après la date de début.';return}
+ const it=norm(editing||uid(),{client,tel:$('#f-tel').value.trim(),immat:$('#f-immat').value.trim(),vehicule:$('#f-veh').value.trim(),travaux:ftrav,
+  date,fin:fin>date?fin:'',heure:$('#f-heure').value,duree:+$('#f-duree').value,statut:fst,devis:$('#f-devis').value,assur:$('#f-assur').value.trim(),notes:$('#f-notes').value.trim()});
+ const isNew=!editing;closeForm();persist(it);
+ if(dayOpen&&date!==dayOpen&&!it.fin){dayOpen=date;cur=parse(date);render()}
+ toast(isNew?'Rendez-vous ajouté':'Modifications enregistrées')});
+$('#del').addEventListener('click',()=>{const d=$('#del');if(!d.classList.contains('arm')){d.classList.add('arm');d.firstElementChild.textContent='Confirmer la suppression';return}
+ const old=items.get(editing);closeForm();if(!old)return;remove(old.id);toast('Rendez-vous supprimé',()=>persist(norm(old.id,old)))});
+$('#cancel').addEventListener('click',closeForm);
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeForm()});
+
+/* ---- toast ---- */
+let tt;function toast(m,undo){$('#tmsg').textContent=m;const b=$('#tundo');b.hidden=!undo;b.onclick=()=>{undo();$('#toast').classList.remove('on')};$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),undo?6000:2500)}
+
+/* ---- navigation ---- */
+const go=n=>{cur=new Date(cur.getFullYear(),cur.getMonth()+n,1);render()};
+const goDay=n=>{const d=addD(parse(dayOpen),n);dayOpen=ymd(d);if(d.getMonth()!==cur.getMonth()||d.getFullYear()!==cur.getFullYear())cur=new Date(d.getFullYear(),d.getMonth(),1);render();$('#dayv').scrollTop=0};
+$('#prev').onclick=()=>go(-1);$('#next').onclick=()=>go(1);
+$('#today').onclick=()=>{cur=new Date();cur.setHours(0,0,0,0);q='';$('#search').value='';render()};
+$('#search').addEventListener('input',e=>{q=e.target.value.trim();render()});
+$('#back').onclick=closeDay;$('#dprev').onclick=()=>goDay(-1);$('#dnext').onclick=()=>goDay(1);
+$('#dvadd').onclick=$('#dvfab').onclick=()=>openForm(null,dayOpen);
+$('#atelierBtn').onclick=()=>openBoard(true);$('#closeBoard').onclick=()=>openBoard(false);
+$('#fs').onclick=()=>{const el=document.documentElement;try{(document.fullscreenElement?document.exitFullscreen():(el.requestFullscreen||el.webkitRequestFullscreen).call(el))?.catch?.(()=>{})}catch(e){toast('Plein écran indisponible ici')}};
+window.addEventListener('hashchange',()=>openBoard(location.hash==='#atelier'));
+document.addEventListener('click',e=>{
+ const tb=e.target.closest('#f-trav button');if(tb){const t=tb.dataset.t;ftrav=ftrav.includes(t)?ftrav.filter(x=>x!==t):[...ftrav,t];drawTrav();return}
+ const sb=e.target.closest('#f-st button');if(sb){fst=sb.dataset.s;drawSt();return}
+ const st=e.target.closest('[data-act=st]');if(st){e.stopPropagation();if(readOnly)return;const it=items.get(st.closest('.rdv').dataset.id);if(!it)return;
+  const i=CYCLE.indexOf(it.statut);persist({...it,statut:CYCLE[(i+1)%CYCLE.length]});return}
+ const sl=e.target.closest('[data-slot]');if(sl){openForm(null,dayOpen,sl.dataset.slot);return}
+ if(e.target.closest('a'))return;
+ const r=e.target.closest('.rdv');if(r){const it=items.get(r.dataset.id);if(it&&!readOnly){if(document.body.classList.contains('atelier'))openBoard(false);openForm(it)}return}
+ const t=e.target.closest('.tile[data-d]');if(t){openDay(t.dataset.d,t)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#ov').classList.contains('on'))closeForm();else if(dayOpen)closeDay();else if(document.body.classList.contains('atelier'))openBoard(false);return}
+ if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||$('#ov').classList.contains('on'))return;
+ if(e.key==='ArrowLeft')dayOpen?goDay(-1):go(-1);if(e.key==='ArrowRight')dayOpen?goDay(1):go(1)});
+const swipe=(el,fn)=>{let tx=0,ty=0;el.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+ el.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)fn(dx<0?1:-1)},{passive:true})};
+swipe($('#main'),n=>{if(!q)go(n)});swipe($('#dvbody'),goDay);
+
+/* ---- connexion ---- */
+const showLogin=on=>{document.body.classList.toggle('needlogin',on);if(on){$('#lerr').textContent='';setTimeout(()=>$('#lmail').focus(),50)}};
+const AUTHERR={'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail.','auth/invalid-email':'Adresse e-mail invalide.','auth/too-many-requests':'Trop d\'essais. Patientez quelques minutes.','auth/network-request-failed':'Pas de connexion internet.'};
+$('#login').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lbtn');b.disabled=true;$('#lerr').textContent='';
+ try{await signInWithEmailAndPassword(auth,$('#lmail').value.trim(),$('#lpass').value)}catch(x){$('#lerr').textContent=AUTHERR[x.code]||'Connexion impossible ('+(x.code||'erreur')+').'}b.disabled=false});
+$('#lforgot').addEventListener('click',async()=>{const m=$('#lmail').value.trim();if(!m){$('#lerr').textContent='Tapez d\'abord votre e-mail.';return}
+ try{await sendPasswordResetEmail(auth,m);$('#lerr').textContent='E-mail de réinitialisation envoyé.'}catch(x){$('#lerr').textContent=AUTHERR[x.code]||'Envoi impossible.'}});
+$('#logout').addEventListener('click',()=>{if(auth)signOut(auth)});
+function subscribe(){
+ if(unsub)unsub();setSync('wait');
+ const timer=setTimeout(()=>setSync(items.size?'stale':'slow'),10000);
+ unsub=onSnapshot(collection(fdb,'rdv'),{includeMetadataChanges:true},s=>{
+  items=new Map(s.docs.map(x=>[x.id,norm(x.id,x.data()||{})]));
+  if(!s.metadata.fromCache){clearTimeout(timer);setSync(s.metadata.hasPendingWrites?'send':'ok')}else setSync(navigator.onLine?'wait':'stale');
+  render()},
+ e=>{clearTimeout(timer);setSync('err');if(e.code==='permission-denied')toast("Ce compte n'a pas accès à l'agenda.")})}
+addEventListener('offline',()=>setSync('stale'));
+/* ---- démarrage ---- */
+render();if(location.hash==='#atelier')openBoard(true);
+if(!firebaseConfig.apiKey){mode='local';loadLocal();setSync('local');$('#logout').hidden=true;render()}
+else{
+ const app=initializeApp(firebaseConfig);
+ fdb=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+ auth=getAuth(app);setPersistence(auth,browserLocalPersistence).catch(()=>{});
+ mode='db';
+ onAuthStateChanged(auth,u=>{
+  if(u){showLogin(false);$('#logout').hidden=false;subscribe()}
+  else{if(unsub){unsub();unsub=null}items=new Map();render();$('#logout').hidden=true;setSync('wait');showLogin(true)}})}
+}
+</script>
+</body></html>

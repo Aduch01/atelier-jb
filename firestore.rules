@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Seuls les comptes listés ici peuvent lire et modifier les rendez-vous.
+    match /rdv/{id} {
+      allow read, write: if request.auth != null
+        && request.auth.token.email in ['jeromeb85@hotmail.fr', 'alexandre.duchateau@free.fr'];
+    }
+    // Tout le reste est fermé.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
